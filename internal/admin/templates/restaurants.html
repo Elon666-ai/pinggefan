@@ -1,0 +1,54 @@
+{{define "restaurants.html"}}
+{{template "head" .}}
+
+{{if .Notice}}<div class="banner ok">{{.Notice}}</div>{{end}}
+{{if .Error}}<div class="banner err">{{.Error}}</div>{{end}}
+
+<div class="card">
+  <h3 style="margin-top:0">新建餐馆</h3>
+  <form method="post" action="{{.Base}}/restaurants/create">
+    <input type="text" name="name" placeholder="餐馆名称" required>
+    <button type="submit">创建</button>
+  </form>
+  <p style="color:#888;font-size:13px;margin-bottom:0">
+    创建后在 Telegram 私聊机器人发送 <code>/claimlink &lt;餐馆ID&gt;</code> 生成店主认领链接
+  </p>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">餐馆列表</h3>
+  {{if .Data}}
+  <table>
+    <tr><th>ID</th><th>名称</th><th>状态</th><th>店主</th><th>菜品数</th><th>进行中</th><th>操作</th></tr>
+    {{range .Data}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.Name}}</td>
+      <td><span class="tag">{{.Status}}</span></td>
+      <td>{{.OwnerName}}</td>
+      <td>{{.MenuCount}}</td>
+      <td>{{if .ActiveTables}}<span class="neg">{{.ActiveTables}} 桌</span>{{else}}-{{end}}</td>
+      <td>
+        {{if .Claimed}}
+        <form method="post" action="{{$.Base}}/restaurants/unclaim" style="display:inline"
+              onsubmit="return confirm('确定取消「{{.Name}}」的认领？\n\n菜单与历史订单会保留，原店主将失去管理权限，之后可重新生成认领链接给新店主。')">
+          <input type="hidden" name="id" value="{{.ID}}">
+          <button type="submit" class="danger">取消认领</button>
+        </form>
+        {{else}}
+        <span style="color:#aaa;font-size:13px">待认领</span>
+        {{end}}
+      </td>
+    </tr>
+    {{end}}
+  </table>
+  <p style="color:#888;font-size:13px;margin-bottom:0">
+    「进行中」指尚未结算完成的餐桌。取消认领不影响这些餐桌的结算，
+    但原店主将不再收到订单通知。
+  </p>
+  {{else}}
+  <p class="empty">暂无餐馆</p>
+  {{end}}
+</div>
+{{template "foot" .}}
+{{end}}

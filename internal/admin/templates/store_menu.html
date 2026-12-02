@@ -1,0 +1,142 @@
+{{define "store_menu.html"}}
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         margin: 0; background: #f5f6f8; color: #222; padding-bottom: 40px; }
+  /* 页头背景通栏；内部容器与 main 同宽，并额外加上卡片的 16px 内边距，
+     使页头文字与卡片内文字左对齐（而非与卡片外边缘对齐） */
+  header { background: #2b6cb0; color: #fff; padding: 14px 0; }
+  header .wrap { max-width: 720px; margin: 0 auto; padding: 0 28px;
+                 display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  header h1 { font-size: 17px; margin: 0; }
+  header a { color: #cfe3f7; font-size: 13px; text-decoration: none; white-space: nowrap; }
+  main { max-width: 720px; margin: 16px auto; padding: 0 12px; }
+  .card { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 14px;
+          box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h3 { margin: 0 0 12px; font-size: 15px; }
+  .banner { padding: 10px 12px; border-radius: 6px; font-size: 14px; margin-bottom: 14px; }
+  .ok  { background: #c6f6d5; color: #22543d; }
+  .err { background: #fed7d7; color: #c53030; }
+  .warn{ background: #feebc8; color: #7b341e; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 8px 6px; border-bottom: 1px solid #eee; font-size: 14px; vertical-align: middle; }
+  th { color: #666; font-weight: 600; font-size: 12px; text-align: left; }
+  input[type=text], input[type=number] { padding: 7px; border: 1px solid #cbd5e0;
+                                         border-radius: 4px; font-size: 14px; width: 100%; }
+  .row-form { display: flex; gap: 6px; align-items: center; }
+  .row-form .name  { flex: 3; }
+  .row-form .price { flex: 1.2; }
+  .row-form .unit  { flex: 1; }
+  button { padding: 7px 12px; border: 0; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  .save { background: #2b6cb0; color: #fff; }
+  .save:hover { background: #2c5282; }
+  .del  { background: #e2e8f0; color: #4a5568; }
+  .del:hover { background: #cbd5e0; }
+  .add  { background: #38a169; color: #fff; }
+  .seq  { color: #999; font-size: 12px; width: 34px; }
+  .meta { color: #888; font-size: 12px; line-height: 1.7; }
+  form.inline { display: inline; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🍚 {{.Restaurant.Name}}</h1>
+    <a href="{{.Base}}/store/logout">退出</a>
+  </div>
+</header>
+
+<main>
+  {{if .Notice}}<div class="banner ok">{{.Notice}}</div>{{end}}
+  {{if .Error}}<div class="banner err">{{.Error}}</div>{{end}}
+  {{if .OpenTables}}
+  <div class="banner warn">
+    当前有 {{.OpenTables}} 桌正在拼饭中。账单按结算时的最新价格计算，
+    此时改价会影响已点餐成员的付款金额。
+  </div>
+  {{end}}
+
+  <div class="card">
+    <h3>新增菜品</h3>
+    <form method="post" action="{{.Base}}/store/item">
+      <input type="hidden" name="action" value="add">
+      <div class="row-form">
+        <input class="name"  type="text"   name="name"  placeholder="菜名" required>
+        <input class="price" type="number" name="price" placeholder="价格" step="0.01" min="0" required>
+        <input class="unit"  type="text"   name="unit"  placeholder="份">
+        <button class="add" type="submit">添加</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>在售菜品（{{len .Items}}）</h3>
+    {{if .Items}}
+    <table>
+      <tr><th>编号</th><th>菜名</th><th>价格</th><th>单位</th><th></th></tr>
+      {{range .Items}}
+      <tr>
+        <form method="post" action="{{$.Base}}/store/item">
+          <input type="hidden" name="action" value="update">
+          <input type="hidden" name="id" value="{{.ID}}">
+          <td class="seq">{{.Seq}}</td>
+          <td><input type="text" name="name" value="{{.Name}}" required></td>
+          <td><input type="number" name="price" value="{{.Price}}" step="0.01" min="0" required style="width:90px"></td>
+          <td><input type="text" name="unit" value="{{.Unit}}" style="width:60px"></td>
+          <td style="white-space:nowrap">
+            <button class="save" type="submit">保存</button>
+        </form>
+        <form class="inline" method="post" action="{{$.Base}}/store/item"
+              onsubmit="return confirm('确定下架「{{.Name}}」？下架后成员无法再点，历史订单不受影响。')">
+          <input type="hidden" name="action" value="deactivate">
+          <input type="hidden" name="id" value="{{.ID}}">
+          <button class="del" type="submit">下架</button>
+        </form>
+          </td>
+      </tr>
+      {{end}}
+    </table>
+    {{else}}
+    <p class="meta">还没有菜品，请用上方表单添加。</p>
+    {{end}}
+  </div>
+
+  {{if .Inactive}}
+  <div class="card">
+    <h3>已下架（{{len .Inactive}}）</h3>
+    <table>
+      {{range .Inactive}}
+      <tr>
+        <td class="seq">{{.Seq}}</td>
+        <td>{{.Name}}</td>
+        <td>{{.Price}}/{{.Unit}}</td>
+        <td style="text-align:right">
+          <form class="inline" method="post" action="{{$.Base}}/store/item">
+            <input type="hidden" name="action" value="reactivate">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button class="save" type="submit">恢复</button>
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </table>
+  </div>
+  {{end}}
+
+  <div class="card">
+    <p class="meta">
+      此链接有效期至 <strong>{{.ExpiresAt}}</strong>，过期后需向管理员索取新链接。<br>
+      链接即凭证，请勿转发给他人。<br>
+      所有改动都会记录操作时间与来源，供对账追溯。
+    </p>
+  </div>
+</main>
+</body>
+</html>
+{{end}}

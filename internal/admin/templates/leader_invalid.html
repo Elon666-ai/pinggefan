@@ -1,0 +1,31 @@
+{{define "leader_invalid.html"}}
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         margin: 0; background: #f5f6f8; color: #222;
+         display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .card { background: #fff; border-radius: 10px; padding: 32px; width: 100%; max-width: 380px;
+          box-shadow: 0 2px 12px rgba(0,0,0,.09); text-align: center; }
+  h2 { margin: 0 0 16px; font-size: 20px; }
+  .msg { background: #fed7d7; color: #c53030; padding: 12px; border-radius: 6px;
+         font-size: 14px; line-height: 1.6; }
+  .meta { color: #888; font-size: 13px; margin-top: 20px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>🍚 团主后台</h2>
+  <div class="msg">{{.Error}}</div>
+  <div class="meta">
+    链接有效期为 4 小时。<br>
+    私聊机器人发送 <code>/panel</code> 重新获取。
+  </div>
+</div>
+</body>
+</html>
+{{end}}

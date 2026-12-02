@@ -1,0 +1,65 @@
+{{define "head"}}
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         margin: 0; background: #f5f6f8; color: #222; }
+  /* 页头背景通栏；内部容器与 main 同宽，并额外加上卡片的 20px 内边距，
+     使页头文字与卡片内文字左对齐（而非与卡片外边缘对齐） */
+  header { background: #2b6cb0; color: #fff; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 36px; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between;
+                 gap: 16px; min-height: 56px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  header nav { display: flex; gap: 18px; flex-wrap: wrap; }
+  header nav a { color: #fff; text-decoration: none; font-size: 14px; }
+  header nav a:hover { text-decoration: underline; }
+  main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px;
+          box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #eee; font-size: 14px; }
+  th { color: #666; font-weight: 600; }
+  .neg { color: #c53030; font-weight: 600; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px;
+         font-size: 12px; background: #edf2f7; color: #4a5568; }
+  input[type=text] { padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; width: 240px; }
+  button { padding: 8px 16px; background: #2b6cb0; color: #fff; border: 0;
+           border-radius: 4px; cursor: pointer; }
+  button:hover { background: #2c5282; }
+  .err { color: #c53030; margin-bottom: 12px; }
+  .empty { color: #888; padding: 20px 0; text-align: center; }
+  .banner { padding: 10px 14px; border-radius: 6px; font-size: 14px; margin-bottom: 14px; }
+  .banner.ok  { background: #c6f6d5; color: #22543d; }
+  .banner.err { background: #fed7d7; color: #c53030; }
+  button.danger { background: #c53030; }
+  button.danger:hover { background: #9b2c2c; }
+</style>
+</head>
+<body>
+{{if .User}}
+<header>
+  <div class="wrap">
+    <h1>🍚 TG团餐网</h1>
+    <nav>
+      <a href="{{.Base}}/">首页</a>
+      {{if .IsAdmin}}<a href="{{.Base}}/restaurants">餐馆管理</a>{{end}}
+      {{if .IsAdmin}}<a href="{{.Base}}/tables">全平台餐桌</a>{{end}}
+      <a href="{{.Base}}/logout">退出（{{.User.DisplayName}}）</a>
+    </nav>
+  </div>
+</header>
+{{end}}
+<main>
+{{end}}
+
+{{define "foot"}}
+</main>
+</body>
+</html>
+{{end}}

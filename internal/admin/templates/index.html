@@ -1,0 +1,47 @@
+{{define "index.html"}}
+{{template "head" .}}
+<div class="card">
+  <h2 style="margin-top:0">平台管理后台</h2>
+  <p>
+    当前身份：
+    {{if .IsAdmin}}<span class="tag">平台管理员</span>{{end}}
+    {{if .Data.IsShopOwner}}<span class="tag">店主</span>{{end}}
+    {{if .Data.IsLeader}}<span class="tag">团主</span>{{end}}
+  </p>
+  {{if not .IsAdmin}}
+  <p style="color:#c53030;font-size:14px">
+    此后台仅供平台管理员使用。
+    {{if .Data.IsLeader}}团主请私聊机器人发送 <code>/leaderpanel</code> 获取团主后台链接。{{end}}
+  </p>
+  {{end}}
+</div>
+
+{{if .IsAdmin}}
+<div class="card">
+  <h3 style="margin-top:0">管理功能</h3>
+  <ul style="line-height:2;font-size:14px">
+    <li><a href="{{.Base}}/restaurants">餐馆管理</a> — 创建餐馆、查看认领状态、取消认领</li>
+    <li><a href="{{.Base}}/tables">全平台餐桌</a> — 查看所有团主的开桌记录</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3 style="margin-top:0">分发入口</h3>
+  <p style="color:#666;font-size:14px;line-height:1.8">
+    店主与团主各有独立后台，通过一次性链接进入，不共用本后台路径：<br><br>
+    <code>/storelink 餐馆ID</code> — 生成店主菜单管理链接（4 小时）<br>
+    <code>/leaderpanel</code> — 团主自行获取团主后台链接（4 小时）
+  </p>
+</div>
+{{end}}
+
+<div class="card">
+  <h3 style="margin-top:0">在 Telegram 中操作</h3>
+  <p style="color:#666;font-size:14px;line-height:1.8">
+    日常操作在 Telegram 中完成：<br>
+    管理员：<code>/newrestaurant</code> 建店 · <code>/claimlink</code> 生成认领链接<br>
+    团主：群里 <code>/opentable</code> 开桌 · 私聊 <code>/topups</code> 审核充值
+  </p>
+</div>
+{{template "foot" .}}
+{{end}}

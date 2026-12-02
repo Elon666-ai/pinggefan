@@ -1,0 +1,34 @@
+# TG团餐网 - 生产环境配置
+# 敏感信息（bot token、数据库密码）在同目录 .env 中，不要写在这里
+
+httpPort: 18091
+httpHost: "127.0.0.1"   # 仅监听本机，由 nginx 反代对外
+
+mysql:
+  host: 127.0.0.1
+  port: 3306
+  user: dishbot
+  password: ""          # 由 .env 的 MYSQL_PASSWORD 提供
+  dbName: dishbot
+  retentionDays: 365
+
+redis:
+  enabled: false        # 当前版本未使用 Redis
+
+log:
+  dir: "logs"       # 相对配置目录，即 /opt/dishbot/logs/
+  level: "info"     # debug / info / warn / error
+  console: true     # 同时输出到 stderr，供 journald 收集
+  maxSizeMB: 10     # 单文件超过 10MB 即切分为 dishbot-YYYYMMDD-HHMMSS.log
+  maxFiles: 30      # 最多保留 30 个历史文件
+  json: false       # 排障时人读更方便；接采集系统可改 true
+
+admin:
+  telegramIds: []                                  # 由 .env 的 ADMIN_TELEGRAM_IDS 提供
+  baseUrl: "https://pinggefan.yygame.biz"          # 公网访问地址
+  # 后台挂载路径。使用不可猜测的值以避开扫描器；
+  # 这是隐藏而非鉴权——每个页面仍需 Telegram 登录，路径泄露本身不授予任何权限。
+  # 用 /panel 命令可随时取回入口地址。
+  basePath: "/xz8kbinvgk4w8y4"
+  uploadDir: "uploads"                             # 团主上传的收款码，相对配置目录
+  botUsername: ""                                  # Telegram 不可达时的兜底，正常自动获取

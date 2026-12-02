@@ -1,0 +1,35 @@
+[Unit]
+Description=PinGeFan (TG团餐网) Telegram ordering bot & admin console
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=dishbot
+Group=dishbot
+WorkingDirectory=/opt/dishbot
+# 显式指定配置目录，不依赖工作目录
+ExecStart=/opt/dishbot/dishbot -dir /opt/dishbot
+Restart=always
+RestartSec=5
+
+# 日志走 journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dishbot
+
+# 安全加固：仅需读自身目录与访问网络/MySQL socket
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+# 日志写在 /opt/dishbot/logs 下
+ReadWritePaths=/opt/dishbot
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

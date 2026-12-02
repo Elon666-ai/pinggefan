@@ -1,0 +1,62 @@
+{{define "leader_accounts.html"}}
+{{template "leader_head" .}}
+
+<div class="card">
+  <h3>收款方式</h3>
+  <p class="meta" style="margin-top:0">
+    成员执行 /topup 充值时会看到这里设置的内容。设置了收款码，成员在 Telegram 里可直接扫码付款。
+  </p>
+</div>
+
+{{range .Data}}
+<div class="card">
+  <h3>{{.Label}} {{if .Configured}}<span class="tag">已设置</span>{{end}}</h3>
+
+  {{if eq .Method "gcash"}}
+    {{if .QRPath}}
+    <div style="margin-bottom:12px">
+      <img src="{{$.Base}}/leader/qr/{{.QRPath}}" alt="Gcash 收款码"
+           style="max-width:200px;border:1px solid #e2e8f0;border-radius:6px">
+    </div>
+    {{end}}
+  {{end}}
+
+  <form method="post" action="{{$.Base}}/leader/accounts/save" enctype="multipart/form-data">
+    <input type="hidden" name="method" value="{{.Method}}">
+
+    {{if eq .Method "gcash"}}
+      <label>收款码图片{{if .QRPath}}（重新选择即替换）{{end}}</label>
+      <input type="file" name="qr" accept="image/png,image/jpeg"
+             style="font-size:13px;padding:6px 0">
+      <label>Gcash 号码（可选，便于成员核对）</label>
+      <input type="text" name="account" value="{{.Account}}" placeholder="09171234567">
+      <label>户名（可选）</label>
+      <input type="text" name="account_name" value="{{.AccountName}}" placeholder="张三">
+    {{else}}
+      <label>现金收取方式</label>
+      <input type="text" name="account" value="{{.Account}}" placeholder="面交团主">
+    {{end}}
+
+    <label>备注（可选）</label>
+    <input type="text" name="note" value="{{.Note}}" placeholder="如：工作日午休时段">
+
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+      <button type="submit">保存</button>
+      {{if and (eq .Method "gcash") .QRPath}}
+      <button type="submit" name="remove_qr" value="1" class="del"
+              onclick="return confirm('确定移除收款码？')">移除收款码</button>
+      {{end}}
+  </form>
+  {{if .Configured}}
+  <form method="post" action="{{$.Base}}/leader/accounts/delete"
+        onsubmit="return confirm('确定删除 {{.Label}} 收款方式？成员将无法通过此方式充值。')">
+    <input type="hidden" name="method" value="{{.Method}}">
+    <button type="submit" class="del">删除</button>
+  </form>
+  {{end}}
+    </div>
+</div>
+{{end}}
+
+{{template "leader_foot" .}}
+{{end}}

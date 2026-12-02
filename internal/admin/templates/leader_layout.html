@@ -1,0 +1,83 @@
+{{define "leader_head"}}
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} - 团主后台</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         margin: 0; background: #f5f6f8; color: #222; padding-bottom: 40px; }
+  /* 页头背景通栏；内部容器与 main 同宽，并额外加上卡片的 16px 内边距，
+     使页头文字与卡片内文字左对齐（而非与卡片外边缘对齐） */
+  header { background: #2f855a; color: #fff; padding: 12px 0; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 28px; }
+  header .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  header h1 { font-size: 16px; margin: 0; }
+  header a.out { color: #c6f6d5; font-size: 13px; text-decoration: none; white-space: nowrap; }
+  /* 胶囊按钮自带左内边距，用负外边距把首项文字拉回容器边界，
+     使导航文字与下方卡片内容左对齐 */
+  nav { display: flex; gap: 4px; margin: 10px 0 0 -12px; flex-wrap: wrap; }
+  nav a { color: #e6fffa; font-size: 13px; text-decoration: none;
+          padding: 5px 12px; border-radius: 14px; background: rgba(255,255,255,.13); }
+  nav a.on { background: #fff; color: #2f855a; font-weight: 600; }
+  main { max-width: 760px; margin: 16px auto; padding: 0 12px; }
+  .card { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 14px;
+          box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h3 { margin: 0 0 12px; font-size: 15px; }
+  .banner { padding: 10px 12px; border-radius: 6px; font-size: 14px; margin-bottom: 14px; }
+  .ok  { background: #c6f6d5; color: #22543d; }
+  .err { background: #fed7d7; color: #c53030; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 8px 6px; border-bottom: 1px solid #eee; font-size: 14px; text-align: left; }
+  th { color: #666; font-weight: 600; font-size: 12px; }
+  .neg { color: #c53030; font-weight: 600; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px;
+         font-size: 12px; background: #edf2f7; color: #4a5568; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .stat { background: #f7fafc; border-radius: 6px; padding: 12px; }
+  .stat .n { font-size: 22px; font-weight: 600; }
+  .stat .l { font-size: 12px; color: #666; margin-top: 2px; }
+  label { display: block; font-size: 12px; color: #555; margin: 8px 0 4px; }
+  input[type=text] { width: 100%; padding: 8px; border: 1px solid #cbd5e0; border-radius: 4px; font-size: 14px; }
+  button { padding: 8px 14px; background: #2f855a; color: #fff; border: 0;
+           border-radius: 4px; cursor: pointer; font-size: 13px; }
+  button:hover { background: #276749; }
+  button.del { background: #e2e8f0; color: #4a5568; }
+  .meta { color: #888; font-size: 12px; line-height: 1.7; }
+  .empty { color: #888; padding: 18px 0; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>🍚 团主后台 · {{.LeaderName}}</h1>
+      <a class="out" href="{{.Base}}/leader/logout">退出</a>
+    </div>
+    <nav>
+      <a href="{{.Base}}/leader/home"     class="{{if eq .Active "home"}}on{{end}}">概览</a>
+      <a href="{{.Base}}/leader/topups"   class="{{if eq .Active "topups"}}on{{end}}">充值入账</a>
+      <a href="{{.Base}}/leader/accounts" class="{{if eq .Active "accounts"}}on{{end}}">收款方式</a>
+      <a href="{{.Base}}/leader/tables"   class="{{if eq .Active "tables"}}on{{end}}">点餐记录</a>
+      <a href="{{.Base}}/leader/bills"    class="{{if eq .Active "bills"}}on{{end}}">应收记录</a>
+    </nav>
+  </div>
+</header>
+<main>
+{{if .Notice}}<div class="banner ok">{{.Notice}}</div>{{end}}
+{{if .Error}}<div class="banner err">{{.Error}}</div>{{end}}
+{{end}}
+
+{{define "leader_foot"}}
+<div class="card">
+  <p class="meta">
+    此链接有效期至 <strong>{{.ExpiresAt}}</strong>，过期后请重新生成。<br>
+    链接即凭证，请勿转发给他人。
+  </p>
+</div>
+</main>
+</body>
+</html>
+{{end}}

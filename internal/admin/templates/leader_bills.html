@@ -1,0 +1,46 @@
+{{define "leader_bills.html"}}
+{{template "leader_head" .}}
+
+<div class="card">
+  <h3>成员余额</h3>
+  {{if .Data.Wallets}}
+  <table>
+    <tr><th>成员</th><th>余额</th><th>状态</th></tr>
+    {{range .Data.Wallets}}
+    <tr>
+      <td>{{.MemberName}}</td>
+      <td {{if .Overdrawn}}class="neg"{{end}}>{{.Balance}}</td>
+      <td>{{if .Overdrawn}}<span class="neg">欠费</span>{{else}}正常{{end}}</td>
+    </tr>
+    {{end}}
+  </table>
+  {{else}}
+  <p class="empty">名下还没有成员</p>
+  {{end}}
+</div>
+
+<div class="card">
+  <h3>应收记录</h3>
+  {{if .Data.Bills}}
+  {{if ne .Data.UnpaidTotal "0.00"}}
+  <div class="banner err">未扣款合计：{{.Data.UnpaidTotal}}</div>
+  {{end}}
+  <table>
+    <tr><th>餐桌</th><th>成员</th><th>金额</th><th>状态</th><th>时间</th></tr>
+    {{range .Data.Bills}}
+    <tr>
+      <td>{{.TableName}}</td>
+      <td>{{.DisplayName}}</td>
+      <td>{{.AmountStr}}</td>
+      <td><span class="tag">{{.StatusLabel}}</span></td>
+      <td style="white-space:nowrap">{{.CreatedStr}}</td>
+    </tr>
+    {{end}}
+  </table>
+  {{else}}
+  <p class="empty">暂无账单。订单发给店主后自动生成应收。</p>
+  {{end}}
+</div>
+
+{{template "leader_foot" .}}
+{{end}}

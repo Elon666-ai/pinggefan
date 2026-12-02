@@ -1,0 +1,133 @@
+{{define "leader_tables.html"}}
+{{template "leader_head" .}}
+
+{{range .Data}}
+{{if .Open}}
+<div class="card" style="border-left:4px solid #2f855a">
+  <h3 style="margin-bottom:6px">#{{.ID}} {{.Name}} <span class="tag">{{.StatusLabel}}</span></h3>
+  <p class="meta" style="margin:0 0 12px">
+    {{.RestaurantName}} · 截止 {{.DeadlineStr}}
+  </p>
+
+  <div class="grid" style="margin-bottom:12px">
+    <div class="stat">
+      <div class="n">{{.TotalQuantity}}/{{.MinQuantity}}</div>
+      <div class="l">已点份数</div>
+    </div>
+    <div class="stat">
+      <div class="n {{if .Remaining}}neg{{end}}">{{if .Remaining}}还差 {{.Remaining}}{{else}}已达标{{end}}</div>
+      <div class="l">成团进度</div>
+    </div>
+    <div class="stat">
+      <div class="n">{{.People}}</div>
+      <div class="l">参与人数</div>
+    </div>
+    <div class="stat">
+      <div class="n">{{.AmountStr}}</div>
+      <div class="l">当前合计</div>
+    </div>
+  </div>
+
+  {{if .Persons}}
+  <table>
+    <tr><th>成员</th><th>点了什么</th><th>小计</th></tr>
+    {{range .Persons}}
+    <tr>
+      <td>{{.DisplayName}}</td>
+      <td>{{range $i, $it := .Items}}{{if $i}}、{{end}}{{$it.MenuItemName}}×{{$it.Quantity}}{{end}}</td>
+      <td>{{.Total}}</td>
+    </tr>
+    {{end}}
+  </table>
+  {{else}}
+  <p class="empty">还没有人点餐</p>
+  {{end}}
+
+  <p class="meta" style="margin-bottom:0">
+    催单可在群里发送 <code>/status</code> 查看进度，或直接在此停止点餐。
+  </p>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px">
+    <form method="post" action="{{$.Base}}/leader/tables/stop"
+          onsubmit="return confirm('确定停止「{{.Name}}」点餐？\n\n达到门槛会立即成团并下单给店主；未达门槛则流团。')">
+      <input type="hidden" name="id" value="{{.ID}}">
+      <button type="submit">停止点餐</button>
+    </form>
+    <form method="post" action="{{$.Base}}/leader/tables/cancel"
+          onsubmit="return confirm('确定取消「{{.Name}}」？\n\n若该桌已代付结算，会自动退回全部扣款到成员余额。')">
+      <input type="hidden" name="id" value="{{.ID}}">
+      <button type="submit" class="danger">取消此桌</button>
+    </form>
+  </div>
+</div>
+{{end}}
+{{end}}
+
+<div class="card">
+  <h3>历史餐桌</h3>
+  {{if .Data}}
+  <table>
+    <tr><th>桌号</th><th>餐桌</th><th>餐馆</th><th>状态</th><th>份数</th><th>截止</th><th colspan="2"></th></tr>
+    {{range .Data}}
+    {{if not .Open}}
+    <tr>
+      <td>#{{.ID}}</td>
+      <td>{{.Name}}</td>
+      <td>{{.RestaurantName}}</td>
+      <td><span class="tag">{{.StatusLabel}}</span></td>
+      <td>{{.TotalQuantity}}/{{.MinQuantity}}</td>
+      <td style="white-space:nowrap">
+        {{.DeadlineStr}}
+        {{if .AcceptingSupplements}}<br><span class="tag">补餐至 {{.SupplementDeadlineStr}}</span>{{end}}
+      </td>
+      <td><a href="{{$.Base}}/leader/tables?table={{.ID}}" style="font-size:13px">明细</a></td>
+      <td>
+        {{if .Cancellable}}
+        <form method="post" action="{{$.Base}}/leader/tables/cancel" style="display:inline"
+              onsubmit="return confirm('确定取消「{{.Name}}」？\n\n若该桌已代付结算，会自动退回全部扣款到成员余额。')">
+          <input type="hidden" name="id" value="{{.ID}}">
+          <button type="submit" class="danger" style="font-size:13px">取消</button>
+        </form>
+        {{end}}
+      </td>
+    </tr>
+    {{if .Reopenable}}
+    <tr>
+      <td colspan="8" style="background:#f7fafc">
+        <form method="post" action="{{$.Base}}/leader/tables/reopen"
+              onsubmit="return confirm('确定重新开放「{{.Name}}」接收点餐？\n\n该桌订单已发给店主，重新结算后请务必联系店主：以新订单为准，忽略旧订单。')"
+              style="display:flex; align-items:center; gap:8px; flex-wrap:wrap">
+          <input type="hidden" name="id" value="{{.ID}}">
+          <label style="margin:0; white-space:nowrap">新截止时间</label>
+          <input type="datetime-local" name="deadline" value="{{.NewDeadlineInput}}" required
+                 style="width:auto; padding:6px 8px; border:1px solid #cbd5e0; border-radius:4px; font-size:13px">
+          <button type="submit" style="font-size:13px">重新接收点餐</button>
+        </form>
+      </td>
+    </tr>
+    {{end}}
+    {{if .Items}}
+    <tr>
+      <td colspan="8" style="background:#f7fafc">
+        <table style="margin:0">
+          <tr><th>成员</th><th>点了什么</th><th>小计</th></tr>
+          {{range .Persons}}
+          <tr>
+            <td>{{.DisplayName}}</td>
+            <td>{{range $i, $it := .Items}}{{if $i}}、{{end}}{{$it.MenuItemName}}×{{$it.Quantity}}{{end}}</td>
+            <td>{{.Total}}</td>
+          </tr>
+          {{end}}
+        </table>
+      </td>
+    </tr>
+    {{end}}
+    {{end}}
+    {{end}}
+  </table>
+  {{else}}
+  <p class="empty">还没有开过桌</p>
+  {{end}}
+</div>
+
+{{template "leader_foot" .}}
+{{end}}

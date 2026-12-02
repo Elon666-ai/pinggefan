@@ -1,0 +1,72 @@
+{{define "leader_topups.html"}}
+{{template "leader_head" .}}
+
+<div class="card">
+  <h3>待确认充值</h3>
+  {{if .Data.Pending}}
+  <div class="banner err" style="margin-bottom:12px">
+    共 {{len .Data.Pending}} 笔待处理，合计 {{.Data.PendingTotal}}
+  </div>
+  <p class="meta" style="margin-top:0">
+    转账截图存在 Telegram 中，网页无法显示。<strong>请先在 Telegram 私聊机器人发送 /topups 核对截图</strong>，
+    确认金额无误后再在此入账。
+  </p>
+
+  {{range .Data.Pending}}
+  <div style="border:1px solid #e2e8f0;border-radius:6px;padding:12px;margin-top:10px">
+    <div style="font-size:14px;line-height:1.9">
+      <strong>#{{.ID}}</strong> · {{.MemberName}}<br>
+      {{.MethodLabel}} · <strong>{{.AmountStr}}</strong><br>
+      提交于 {{.SubmittedAt}}
+      {{if .HasPhoto}} · <span class="tag">有截图</span>{{else}} · <span class="tag">无截图</span>{{end}}
+      {{if .Note}}<br>备注：{{.Note}}{{end}}
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <form method="post" action="{{$.Base}}/leader/topups/confirm" style="display:inline"
+            onsubmit="return confirm('确认 {{.MemberName}} 的 {{.AmountStr}} 已到账？\n\n入账后余额立即增加，请先核对截图。')">
+        <input type="hidden" name="id" value="{{.ID}}">
+        <button type="submit">确认入账</button>
+      </form>
+      <form method="post" action="{{$.Base}}/leader/topups/reject" style="display:inline;flex:1;min-width:200px"
+            onsubmit="return confirm('确定退回 #{{.ID}}？')">
+        <input type="hidden" name="id" value="{{.ID}}">
+        <div style="display:flex;gap:6px">
+          <input type="text" name="reason" placeholder="退回原因" style="flex:1">
+          <button type="submit" class="del">退回</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  {{end}}
+
+  {{else}}
+  <p class="empty">没有待确认的充值</p>
+  {{end}}
+</div>
+
+<div class="card">
+  <h3>历史记录</h3>
+  {{if .Data.History}}
+  <table>
+    <tr><th>#</th><th>成员</th><th>方式</th><th>金额</th><th>状态</th><th>时间</th></tr>
+    {{range .Data.History}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.MemberName}}</td>
+      <td>{{.MethodLabel}}</td>
+      <td>{{.AmountStr}}</td>
+      <td>
+        <span class="tag">{{.StatusLabel}}</span>
+        {{if .RejectMsg}}<br><span class="meta">{{.RejectMsg}}</span>{{end}}
+      </td>
+      <td style="white-space:nowrap">{{.SubmittedAt}}</td>
+    </tr>
+    {{end}}
+  </table>
+  {{else}}
+  <p class="empty">暂无历史记录</p>
+  {{end}}
+</div>
+
+{{template "leader_foot" .}}
+{{end}}

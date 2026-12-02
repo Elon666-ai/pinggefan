@@ -1,0 +1,66 @@
+{{define "leader_home.html"}}
+{{template "leader_head" .}}
+
+<div class="card">
+  <h3>概览</h3>
+  <div class="grid">
+    <div class="stat">
+      <div class="n {{if lt .Data.MemberCount 1}}{{end}}">{{.Data.MemberCount}}</div>
+      <div class="l">名下成员</div>
+    </div>
+    <div class="stat">
+      <div class="n">{{.Data.Balance}}</div>
+      <div class="l">成员余额合计</div>
+    </div>
+    <div class="stat">
+      <div class="n {{if .Data.Overdrawn}}neg{{end}}">{{.Data.Overdrawn}}</div>
+      <div class="l">欠费成员</div>
+    </div>
+    <div class="stat">
+      <div class="n">{{.Data.OpenTables}}</div>
+      <div class="l">进行中餐桌</div>
+    </div>
+    <div class="stat">
+      <div class="n {{if .Data.PendingTopup}}neg{{end}}">{{.Data.PendingTopup}}</div>
+      <div class="l">待确认充值</div>
+    </div>
+    <div class="stat">
+      <div class="n {{if .Data.UnpaidBills}}neg{{end}}">{{.Data.UnpaidBills}}</div>
+      <div class="l">未扣款账单</div>
+    </div>
+  </div>
+</div>
+
+{{if not .Data.Accounts}}
+<div class="banner err">
+  尚未设置收款方式，成员充值时不知道往哪转账。
+  <a href="{{.Base}}/leader/accounts">立即设置 →</a>
+</div>
+{{end}}
+
+{{if .Data.PendingTopup}}
+<div class="card">
+  <h3>待办</h3>
+  <p style="font-size:14px;line-height:1.8;margin:0 0 10px">
+    有 <strong class="neg">{{.Data.PendingTopup}}</strong> 笔充值待确认。
+  </p>
+  <a href="{{.Base}}/leader/topups"><button type="button">去处理 →</button></a>
+  <p class="meta" style="margin-bottom:0">
+    转账截图存在 Telegram 中，核对截图请私聊机器人发送 <code>/topups</code>
+  </p>
+</div>
+{{end}}
+
+<div class="card">
+  <h3>在 Telegram 中操作</h3>
+  <p class="meta">
+    开桌点餐、确认充值等需要即时交互的操作在 Telegram 中完成：<br>
+    群里 <code>/opentable</code> 开桌 ·
+    <code>/paid</code> 代付结算<br>
+    私聊 <code>/topups</code> 审核充值 ·
+    <code>/confirmtopup ID</code> 确认入账
+  </p>
+</div>
+
+{{template "leader_foot" .}}
+{{end}}

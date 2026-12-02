@@ -1,0 +1,25 @@
+{{define "tables.html"}}
+{{template "head" .}}
+<div class="card">
+  <h3 style="margin-top:0">餐桌记录</h3>
+  {{if .Data}}
+  <table>
+    <tr><th>ID</th><th>餐桌</th><th>餐馆</th><th>团主</th><th>状态</th><th>份数</th><th>截止时间</th></tr>
+    {{range .Data}}
+    <tr>
+      <td>{{.ID}}</td>
+      <td>{{.Name}}</td>
+      <td>{{.RestaurantName}}</td>
+      <td>{{.LeaderName}}</td>
+      <td><span class="tag">{{.StatusLabel}}</span></td>
+      <td>{{.TotalQuantity}} / {{.MinQuantity}}</td>
+      <td>{{.Deadline.Format "2006-01-02 15:04"}}</td>
+    </tr>
+    {{end}}
+  </table>
+  {{else}}
+  <p class="empty">暂无餐桌记录</p>
+  {{end}}
+</div>
+{{template "foot" .}}
+{{end}}

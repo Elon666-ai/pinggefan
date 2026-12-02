@@ -1,0 +1,13 @@
+{
+  "name": "TG团餐网",
+  "short_name": "TG团餐网",
+  "description": "团餐点餐与结算",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#2f9e44",
+  "icons": [
+    { "src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
